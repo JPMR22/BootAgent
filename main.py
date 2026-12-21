@@ -17,14 +17,13 @@ client = OpenAI(
     api_key = api_key,
 )
 
+messages = [
+    {"role": "user", "content": args.user_prompt}
+]
+
 response = client.chat.completions.create(
     model = os.environ.get("MODEL"),
-    messages = [
-        {
-            "role": "user",
-            "content": args.user_prompt
-        }
-    ],
+    messages = messages,
 )
 
 if not response.usage:
