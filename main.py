@@ -10,6 +10,7 @@ if not api_key:
 
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt for the chatbot")
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
 args = parser.parse_args()
 
 client = OpenAI(
@@ -28,6 +29,9 @@ response = client.chat.completions.create(
 
 if not response.usage:
     raise RuntimeError("Failed to get usage information. Please check your API key and model configuration.")
-print(f"Prompt tokens: {response.usage.prompt_tokens}")
-print(f"Response tokens: {response.usage.completion_tokens}")
+
+if args.verbose:
+    print(f"User prompt: {messages[0]['content']}")
+    print(f"Prompt tokens: {response.usage.prompt_tokens}")
+    print(f"Response tokens: {response.usage.completion_tokens}")
 print(f"Response:\n{response.choices[0].message.content}")
