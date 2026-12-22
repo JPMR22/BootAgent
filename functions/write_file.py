@@ -1,5 +1,29 @@
 import os
 
+schema_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Overrides the content of a specified file with content, and returns a status string",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Directory path to find the file to overwrite, relative to the working directory",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The string to overwrite the file with"
+                },
+            
+            },
+        "required": ["file_path", "content"],
+        },
+    },
+}
+
+
 def write_file(working_directory: str, file_path: str, content: str) -> str:
     try:
         abspath = os.path.abspath(working_directory)
