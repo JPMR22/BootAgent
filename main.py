@@ -26,32 +26,40 @@ messages = [
     {"role": "user", "content": args.user_prompt},
 ]
 
-response = client.chat.completions.create(
-    model = os.environ.get("MODEL"), # type: ignore
-    messages = messages, # type: ignore
-    temperature=0,
-    tools=available_functions, #type: ignore
-)
+max_iter: int = max(1,int(os.environ.get("MAX_ITER", 20)))
 
-if not response.usage:
-    raise RuntimeError("Failed to get usage information. Please check your API key and model configuration.")
+for _ in range(max_iter):
+    response = client.chat.completions.create(
+        model = os.environ.get("MODEL"), # type: ignore
+        messages = messages, # type: ignore
+        temperature=0,
+        tools=available_functions, #type: ignore
+    )
 
-message = response.choices[0].message
+    if not response.usage:
+        raise RuntimeError("Failed to get usage information. Please check your API key and model configuration.")
 
+    message = response.choices[0].message
+    messages.append(message)
 
-if args.verbose:
-    print(f"User prompt: {args.user_prompt}")
-    print(f"Prompt tokens: {response.usage.prompt_tokens}")
-    print(f"Response tokens: {response.usage.completion_tokens}")
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+        print(f"Prompt tokens: {response.usage.prompt_tokens}")
+        print(f"Response tokens: {response.usage.completion_tokens}")
 
-if message.tool_calls:
-    for tool_call in message.tool_calls:
-        if tool_call.type == "function":
-            result_message = call_function(tool_call, args.verbose)
-            if not result_message["content"]:
-                raise Exception("Error: Content is empty")
-            if args.verbose:
-                print (f"-> {result_message['content']}")
-                    
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            if tool_call.type == "function":
+                result_message = call_function(tool_call, args.verbose)
+                if not result_message["content"]:
+                    raise Exception("Error: Content is empty")
+                messages.append(result_message)
+                if args.verbose:
+                    print (f"-> {result_message['content']}")
+                        
+    else:
+        print(f"Response:\n{message.content}")
+        break
 else:
-    print(f"Response:\n{message.content}")
+    print(f"Error: Hit the iteration limit ({max_iter}) without producing a final response")
+    exit(1)
