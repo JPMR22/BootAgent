@@ -1,8 +1,10 @@
 import os
 import argparse
+import json
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
+from call_function import available_functions
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -28,13 +30,24 @@ response = client.chat.completions.create(
     model = os.environ.get("MODEL"), # type: ignore
     messages = messages, # type: ignore
     temperature=0,
+    tools=available_functions, #type: ignore
 )
 
 if not response.usage:
     raise RuntimeError("Failed to get usage information. Please check your API key and model configuration.")
 
+message = response.choices[0].message
+
+
 if args.verbose:
     print(f"User prompt: {messages[0]['content']}")
     print(f"Prompt tokens: {response.usage.prompt_tokens}")
     print(f"Response tokens: {response.usage.completion_tokens}")
-print(f"Response:\n{response.choices[0].message.content}")
+
+if message.tool_calls:
+    for tool_call in message.tool_calls:
+        if tool_call.type == "function":
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            print(f"Calling function: {tool_call.function.name}({function_args})")
+else:
+    print(f"Response:\n{message.content}")
