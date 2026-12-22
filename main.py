@@ -23,8 +23,8 @@ messages = [
 ]
 
 response = client.chat.completions.create(
-    model = os.environ.get("MODEL"),
-    messages = messages,
+    model = os.environ.get("MODEL"), # type: ignore
+    messages = messages, # type: ignore
 )
 
 if not response.usage:
